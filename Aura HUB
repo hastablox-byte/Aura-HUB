@@ -1,0 +1,313 @@
+--// SOLARA EXECUTOR - LUA
+--// Aura + Fire System GUI
+
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+
+-- REMOVE GUI ANTIGA
+pcall(function()
+	game.CoreGui:FindFirstChild("AuraFireHub"):Destroy()
+end)
+
+-- GUI
+local gui = Instance.new("ScreenGui")
+gui.Name = "AuraFireHub"
+gui.Parent = game.CoreGui
+gui.ResetOnSpawn = false
+
+-- BOTÃO ABRIR
+local open = Instance.new("TextButton")
+open.Parent = gui
+open.Size = UDim2.new(0,60,0,60)
+open.Position = UDim2.new(0,20,0.5,-30)
+open.BackgroundColor3 = Color3.fromRGB(20,20,20)
+open.Text = "🔥"
+open.TextScaled = true
+open.TextColor3 = Color3.new(1,1,1)
+open.Font = Enum.Font.GothamBlack
+open.BorderSizePixel = 0
+
+Instance.new("UICorner",open).CornerRadius = UDim.new(1,0)
+
+-- FRAME PRINCIPAL
+local main = Instance.new("Frame")
+main.Parent = gui
+main.Size = UDim2.new(0,650,0,380)
+main.Position = UDim2.new(0.5,-325,0.5,-190)
+main.BackgroundColor3 = Color3.fromRGB(15,15,15)
+main.Visible = false
+main.BorderSizePixel = 0
+
+Instance.new("UICorner",main).CornerRadius = UDim.new(0,18)
+
+-- DECORAÇÃO
+for i = 1,25 do
+	local deco = Instance.new("Frame")
+	deco.Parent = main
+	deco.Size = UDim2.new(0,math.random(5,12),0,math.random(5,12))
+	deco.Position = UDim2.new(math.random(),0,math.random(),0)
+	deco.BackgroundColor3 = Color3.fromRGB(
+		math.random(0,255),
+		math.random(0,255),
+		math.random(0,255)
+	)
+	deco.BackgroundTransparency = 0.4
+	deco.BorderSizePixel = 0
+	
+	local c = Instance.new("UICorner",deco)
+	c.CornerRadius = UDim.new(1,0)
+end
+
+-- TITULO
+local title = Instance.new("TextLabel")
+title.Parent = main
+title.Size = UDim2.new(1,0,0,50)
+title.BackgroundTransparency = 1
+title.Text = "🔥 AURA FIRE HUB 🔥"
+title.TextScaled = true
+title.TextColor3 = Color3.fromRGB(255,120,0)
+title.Font = Enum.Font.GothamBlack
+
+-- MENU ESQUERDA
+local menu = Instance.new("Frame")
+menu.Parent = main
+menu.Size = UDim2.new(0,150,1,-60)
+menu.Position = UDim2.new(0,10,0,55)
+menu.BackgroundColor3 = Color3.fromRGB(25,25,25)
+menu.BorderSizePixel = 0
+
+Instance.new("UICorner",menu).CornerRadius = UDim.new(0,12)
+
+-- FRAME DIREITA
+local content = Instance.new("Frame")
+content.Parent = main
+content.Size = UDim2.new(1,-170,1,-70)
+content.Position = UDim2.new(0,160,0,60)
+content.BackgroundColor3 = Color3.fromRGB(20,20,20)
+content.BorderSizePixel = 0
+
+Instance.new("UICorner",content).CornerRadius = UDim.new(0,12)
+
+-- AURA BUTTON
+local auraBtn = Instance.new("TextButton")
+auraBtn.Parent = menu
+auraBtn.Size = UDim2.new(1,-10,0,50)
+auraBtn.Position = UDim2.new(0,5,0,10)
+auraBtn.BackgroundColor3 = Color3.fromRGB(255,100,0)
+auraBtn.Text = "AURA"
+auraBtn.TextScaled = true
+auraBtn.TextColor3 = Color3.new(1,1,1)
+auraBtn.Font = Enum.Font.GothamBold
+auraBtn.BorderSizePixel = 0
+
+Instance.new("UICorner",auraBtn).CornerRadius = UDim.new(0,10)
+
+-- FIRE BUTTON
+local fireBtn = Instance.new("TextButton")
+fireBtn.Parent = menu
+fireBtn.Size = UDim2.new(1,-10,0,50)
+fireBtn.Position = UDim2.new(0,5,0,70)
+fireBtn.BackgroundColor3 = Color3.fromRGB(255,60,60)
+fireBtn.Text = "FIRE"
+fireBtn.TextScaled = true
+fireBtn.TextColor3 = Color3.new(1,1,1)
+fireBtn.Font = Enum.Font.GothamBold
+fireBtn.BorderSizePixel = 0
+
+Instance.new("UICorner",fireBtn).CornerRadius = UDim.new(0,10)
+
+-- FRAMES INTERNOS
+local auraFrame = Instance.new("ScrollingFrame")
+auraFrame.Parent = content
+auraFrame.Size = UDim2.new(1,0,1,0)
+auraFrame.CanvasSize = UDim2.new(0,0,2,0)
+auraFrame.BackgroundTransparency = 1
+auraFrame.ScrollBarThickness = 4
+
+local fireFrame = Instance.new("Frame")
+fireFrame.Parent = content
+fireFrame.Size = UDim2.new(1,0,1,0)
+fireFrame.BackgroundTransparency = 1
+fireFrame.Visible = false
+
+-- FUNÇÃO CRIAR FOGO
+local currentFire = {}
+
+local function removeFire()
+	for _,v in pairs(currentFire) do
+		v:Destroy()
+	end
+	currentFire = {}
+end
+
+local function createFire(color)
+	removeFire()
+
+	character = player.Character or player.CharacterAdded:Wait()
+
+	local arms = {
+		character:FindFirstChild("LeftHand"),
+		character:FindFirstChild("RightHand"),
+		character:FindFirstChild("Left Arm"),
+		character:FindFirstChild("Right Arm")
+	}
+
+	for _,arm in pairs(arms) do
+		if arm then
+			local fire = Instance.new("Fire")
+			fire.Parent = arm
+			fire.Size = 10
+			fire.Heat = 15
+			fire.Color = color
+			fire.SecondaryColor = color
+			
+			table.insert(currentFire,fire)
+		end
+	end
+end
+
+-- CORES
+local colors = {
+	{"Red", Color3.fromRGB(255,0,0)},
+	{"Blue", Color3.fromRGB(0,100,255)},
+	{"Green", Color3.fromRGB(0,255,100)},
+	{"Purple", Color3.fromRGB(170,0,255)},
+	{"Pink", Color3.fromRGB(255,0,150)},
+	{"Yellow", Color3.fromRGB(255,255,0)},
+	{"White", Color3.fromRGB(255,255,255)},
+	{"Black", Color3.fromRGB(30,30,30)},
+	{"Orange", Color3.fromRGB(255,120,0)}
+}
+
+local y = 10
+
+for _,info in pairs(colors) do
+	local btn = Instance.new("TextButton")
+	btn.Parent = auraFrame
+	btn.Size = UDim2.new(0.9,0,0,45)
+	btn.Position = UDim2.new(0.05,0,0,y)
+	btn.BackgroundColor3 = info[2]
+	btn.Text = info[1]
+	btn.TextScaled = true
+	btn.TextColor3 = Color3.new(1,1,1)
+	btn.Font = Enum.Font.GothamBold
+	btn.BorderSizePixel = 0
+	
+	Instance.new("UICorner",btn).CornerRadius = UDim.new(0,10)
+	
+	btn.MouseButton1Click:Connect(function()
+		createFire(info[2])
+	end)
+	
+	y = y + 55
+end
+
+-- FIRE SETTINGS
+local sizeText = Instance.new("TextLabel")
+sizeText.Parent = fireFrame
+sizeText.Size = UDim2.new(0.8,0,0,40)
+sizeText.Position = UDim2.new(0.1,0,0,20)
+sizeText.BackgroundTransparency = 1
+sizeText.Text = "CONTROLE DO FOGO"
+sizeText.TextScaled = true
+sizeText.TextColor3 = Color3.new(1,1,1)
+sizeText.Font = Enum.Font.GothamBlack
+
+local big = Instance.new("TextButton")
+big.Parent = fireFrame
+big.Size = UDim2.new(0.35,0,0,50)
+big.Position = UDim2.new(0.1,0,0,90)
+big.BackgroundColor3 = Color3.fromRGB(255,120,0)
+big.Text = "FOGO +"
+big.TextScaled = true
+big.TextColor3 = Color3.new(1,1,1)
+big.Font = Enum.Font.GothamBold
+big.BorderSizePixel = 0
+
+Instance.new("UICorner",big).CornerRadius = UDim.new(0,10)
+
+local small = Instance.new("TextButton")
+small.Parent = fireFrame
+small.Size = UDim2.new(0.35,0,0,50)
+small.Position = UDim2.new(0.55,0,0,90)
+small.BackgroundColor3 = Color3.fromRGB(255,80,80)
+small.Text = "FOGO -"
+small.TextScaled = true
+small.TextColor3 = Color3.new(1,1,1)
+small.Font = Enum.Font.GothamBold
+small.BorderSizePixel = 0
+
+Instance.new("UICorner",small).CornerRadius = UDim.new(0,10)
+
+big.MouseButton1Click:Connect(function()
+	for _,f in pairs(currentFire) do
+		f.Size = f.Size + 5
+	end
+end)
+
+small.MouseButton1Click:Connect(function()
+	for _,f in pairs(currentFire) do
+		f.Size = math.max(1,f.Size - 5)
+	end
+end)
+
+-- TROCA DE MENUS
+auraBtn.MouseButton1Click:Connect(function()
+	auraFrame.Visible = true
+	fireFrame.Visible = false
+end)
+
+fireBtn.MouseButton1Click:Connect(function()
+	auraFrame.Visible = false
+	fireFrame.Visible = true
+end)
+
+-- ABRIR GUI
+open.MouseButton1Click:Connect(function()
+	main.Visible = not main.Visible
+end)
+
+-- DRAG
+local UIS = game:GetService("UserInputService")
+
+local dragging
+local dragInput
+local dragStart
+local startPos
+
+local function update(input)
+	local delta = input.Position - dragStart
+	main.Position = UDim2.new(
+		startPos.X.Scale,
+		startPos.X.Offset + delta.X,
+		startPos.Y.Scale,
+		startPos.Y.Offset + delta.Y
+	)
+end
+
+main.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		dragging = true
+		dragStart = input.Position
+		startPos = main.Position
+		
+		input.Changed:Connect(function()
+			if input.UserInputState == Enum.UserInputState.End then
+				dragging = false
+			end
+		end)
+	end
+end)
+
+main.InputChanged:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseMovement then
+		dragInput = input
+	end
+end)
+
+UIS.InputChanged:Connect(function(input)
+	if input == dragInput and dragging then
+		update(input)
+	end
+end)
